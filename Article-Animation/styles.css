@@ -1,0 +1,256 @@
+/* Values come straight from the Figma frame (MacBook Pro 14" – 1).
+   Everything is fixed in px, so on bigger screens the composition
+   stays the same size and simply sits centered. */
+:root {
+  --row-w: 686px;
+  --row-h: 49px;
+  --row-gap: 4px;
+  --row-pad-l: 20px;
+  --row-pad-r: 120px;
+  --row-pad-y: 16px;
+  --col-gap: 40px;
+  --desc-w: 374px;
+  --radius: 12px;
+  --highlight: #f0f0f0;
+
+  --photo-w: 320px;
+  --photo-h: 198px;
+  --photo-x: 602px;      /* 897 - 295 in the frame */
+  --photo-y: 8px;        /* 315 - 307 */
+  --photo-step: 25.33px; /* even fan across the list height */
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hover-scale: 1.02; /* +2%, from the centre, while the list is hovered */
+  --fade: 125ms; /* photo fade in, then old photo out: 2 × 125 = 250ms total */
+
+  /* Parallax version: the photo drifts against the pointer by up to these
+     amounts. It's drawn that much bigger on each side (plus 2px) to drift into. */
+  --plx-x: 14px;
+  --plx-y: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: #fff;
+  color: #000;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 96px 24px; /* even top/bottom keeps it centred; bottom clears the toggle */
+}
+
+.stage {
+  position: relative;
+  width: calc(var(--photo-x) + var(--photo-w)); /* 922px */
+}
+
+/* ---------- List (Frame 1–7, vertical auto layout, gap 4) ---------- */
+.list {
+  position: relative;
+  list-style: none;
+  width: var(--row-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap);
+}
+
+/* One pill that slides between rows instead of each row fading its own bg */
+.highlight {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--row-h);
+  border-radius: var(--radius);
+  background: var(--highlight);
+  transform: translateY(calc(var(--active, 0) * (var(--row-h) + var(--row-gap))));
+  transition: transform 250ms var(--ease-out);
+  pointer-events: none;
+}
+
+/* Row: horizontal auto layout, gap 40, padding 16 / 120 / 16 / 20 */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--col-gap);
+  height: var(--row-h);
+  padding: var(--row-pad-y) var(--row-pad-r) var(--row-pad-y) var(--row-pad-l);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.row:focus-visible { box-shadow: 0 0 0 2px #000 inset; }
+
+.title {
+  flex: 1 0 0;
+  min-width: 1px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desc {
+  flex-shrink: 0;
+  width: var(--desc-w);
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Photos (Rectangle 1–7, 320×198, r12) ----------
+   One frame follows the hovered row down the fan (25.33px per row) with the
+   highlight's 250ms ease-out. Inside it, the photos cross-fade (--fade). */
+.photos {
+  position: absolute;
+  top: 0;
+  left: var(--photo-x);
+  width: var(--photo-w);
+  height: 100%;
+  pointer-events: none;
+}
+
+.photo-frame {
+  position: absolute;
+  top: var(--photo-y);
+  left: 0;
+  width: var(--photo-w);
+  height: var(--photo-h);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #e3e3e3;
+  transform: translateY(calc(var(--active, 0) * var(--photo-step))) scale(var(--s, 1));
+  transition: transform 250ms var(--ease-out);
+}
+
+/* While the list is hovered, the frame grows from its centre.
+   The photo inside cancels that scale, so it stays the same size and
+   the bigger frame just reveals a little more of it. */
+.stage:has(.list:hover) .photo-frame,
+.stage:has(.list:focus-within) .photo-frame { --s: var(--hover-scale); }
+
+/* Hairline so photos with white backgrounds keep their edge */
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Cross-fade: the new photo fades in on top while the previous one stays
+   solid underneath, so the grey frame never shows through mid-fade. */
+.photo-frame img {
+  position: absolute;
+  /* Sized to the hovered frame (−1% each side) so the edges stay covered */
+  top: calc((1 - var(--hover-scale)) * 50%);
+  left: calc((1 - var(--hover-scale)) * 50%);
+  display: block;
+  width: calc(var(--hover-scale) * 100%);
+  height: calc(var(--hover-scale) * 100%);
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(calc(1 / var(--s, 1)));
+  transition: opacity var(--fade) ease-out, transform 250ms var(--ease-out);
+}
+
+.photo-frame img.is-leaving {
+  z-index: 1;
+  transition-delay: var(--fade), 0ms; /* fade out only after the new one is in */
+}
+
+.photo-frame img.is-active {
+  z-index: 2;
+  opacity: 1;
+  transition-delay: 0ms, 0ms;
+}
+
+/* ---------- Parallax version (mouse-follow) ----------
+   app.js sets --px and --py from −1 to 1: where the pointer is across the
+   stage, eased so the photo glides. The photo shifts the opposite way by up
+   to --plx-x / --plx-y. It uses the separate `translate` property so it
+   isn't caught by the 250ms transform transition above. */
+.stage[data-motion="parallax"] .photo-frame img {
+  /* drift + 2px spare on each side, so the edge never shows at the extremes */
+  top: calc((1 - var(--hover-scale)) * 50% - var(--plx-y) - 2px);
+  left: calc((1 - var(--hover-scale)) * 50% - var(--plx-x) - 2px);
+  width: calc(var(--hover-scale) * 100% + (var(--plx-x) + 2px) * 2);
+  height: calc(var(--hover-scale) * 100% + (var(--plx-y) + 2px) * 2);
+  translate: calc(var(--px, 0) * var(--plx-x) * -1) calc(var(--py, 0) * var(--plx-y) * -1);
+}
+
+/* ---------- Motion toggle (bottom centre) ---------- */
+.motion-toggle {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--highlight);
+  z-index: 10;
+}
+
+.motion-toggle button {
+  min-height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b6b6b;
+  font: 600 13px/1 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.motion-toggle button:hover { color: #000; }
+
+.motion-toggle button[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.motion-toggle button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
+/* ---------- Narrow screens: the 922px composition can't fit, so stack ---------- */
+@media (max-width: 980px) {
+  .stage { width: 100%; max-width: var(--row-w); }
+  .list { width: 100%; }
+  .photos {
+    position: relative;
+    left: auto;
+    width: 100%;
+    max-width: var(--photo-w);
+    height: var(--photo-h);
+    margin: 0 auto 24px;
+    order: -1;
+  }
+  /* Frame stays put above the list; only the photos cross-fade */
+  .photo-frame { width: 100%; top: 0; transform: none; }
+  .row { padding-right: var(--row-pad-l); gap: 24px; }
+  .title { flex: 0 0 140px; }
+  .desc { flex: 1 1 auto; width: auto; min-width: 0; }
+  .stage { display: flex; flex-direction: column; }
+}
+
+@media (max-width: 480px) {
+  .desc { display: none; }
+  .title { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight, .photo-frame, .photo-frame img, .motion-toggle button { transition: none; }
+}

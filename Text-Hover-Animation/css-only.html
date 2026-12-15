@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hover Parallax Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --word: #e8e8e8;
+      --word-active: #bebebe;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Figma frame 18:46 — fixed 1512 × 982 */
+    .artboard {
+      position: relative;
+      width: 1512px;
+      height: 982px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Main text row */
+    .words {
+      position: absolute;
+      left: 0;
+      top: 298px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin: 0;
+      font-size: 260px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -20.8px;
+      white-space: nowrap;
+    }
+
+    .word {
+      color: var(--word);
+      cursor: default;
+      transition: color 420ms var(--ease-out);
+    }
+
+    .word:not(.word-plus):hover {
+      color: var(--word-active);
+      transition-duration: 600ms;
+    }
+
+    /* Each number is only as wide as its characters; photos anchor to it */
+    .word {
+      position: relative;
+      display: block;
+      flex-shrink: 0;
+      /* cancel the -20.8px letter-spacing after the last character, so the 24px gap is what you see */
+      margin-right: 20.8px;
+    }
+
+    /* Photo sits inside its number and is placed relative to it */
+    .photo {
+      position: absolute;
+      z-index: 1;
+      width: 180px;
+      height: 200px;
+      margin: 0;
+      border-radius: 2px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      filter: blur(4px);
+      /* exit: 30% faster than the entrance, ease-out */
+      transition:
+        opacity 490ms var(--ease-out),
+        filter 490ms var(--ease-out);
+    }
+
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* From Figma (125K): 50px left of the number's centre.
+       Top photos end on the middle line (top -57px); the bottom one starts there (top 143px). */
+    .photo-125k,
+    .photo-8x   { left: calc(50% - 50px); top: -57px; }
+    .photo-10k  { left: calc(50% - 50px); top: 143px; }
+
+    /* Appear: only the hovered number's photo, ease-out */
+    .word:hover > .photo {
+      opacity: 1;
+      filter: blur(0);
+      transition-duration: 700ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    /* Bottom row */
+    .footer {
+      position: absolute;
+      left: 295px;
+      top: 681px;
+      width: 922px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Captions stack in one cell and crossfade */
+    .captions {
+      display: grid;
+      width: 410px;
+    }
+
+    .caption {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      line-height: normal;
+      opacity: 0;
+      filter: blur(4px);
+      transition:
+        opacity 420ms var(--ease-out),
+        filter 420ms var(--ease-out);
+    }
+
+    .caption-10k,
+    .artboard:has(.word-125k:hover) .caption-125k,
+    .artboard:has(.word-8x:hover)   .caption-8x {
+      opacity: 1;
+      filter: blur(0);
+      transition-duration: 600ms;
+    }
+
+    /* 10K caption is the default; it gives way when 125K or 8x is hovered */
+    .artboard:has(.word-125k:hover, .word-8x:hover) .caption-10k {
+      opacity: 0;
+      filter: blur(4px);
+      transition-duration: 420ms;
+    }
+
+    .caption p { margin: 0; }
+    .caption .title { color: #000; }
+    .caption .body { color: #828282; }
+
+    .button {
+      width: 215px;
+      height: 48px;
+      padding: 15px 48px 16px;
+      border: 0;
+      border-radius: 40px;
+      background: #242424;
+      color: #fff;
+      font: 600 14px/normal "Inter", sans-serif;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="artboard">
+    <p class="words">
+      <span class="word word-plus">+</span>
+      <!-- Photos: Atlas › Savee › Photography -->
+      <span class="word word-125k">125K<span class="photo photo-125k"><img src="images/photo-04.jpg" alt="" /></span></span>
+      <span class="word word-10k">10K<span class="photo photo-10k"><img src="images/photo-07.jpg" alt="" /></span></span>
+      <span class="word word-8x">8x<span class="photo photo-8x"><img src="images/photo-10.jpg" alt="" /></span></span>
+    </p>
+
+    <div class="footer">
+      <div class="captions">
+        <div class="caption caption-125k">
+          <p class="title">Cars sold</p>
+          <p class="body">125K cars sold through the new dealer portal</p>
+        </div>
+        <div class="caption caption-10k">
+          <p class="title">New members</p>
+          <p class="body">10K new members joined since the relaunch</p>
+        </div>
+        <div class="caption caption-8x">
+          <p class="title">Revenue growth</p>
+          <p class="body">Revenue grew 8x after we revamped the application</p>
+        </div>
+      </div>
+      <button class="button" type="button">Read More</button>
+    </div>
+  </main>
+
+  <script>
+    // Photo slides in from the side the cursor enters, and out to the side it leaves.
+    // Opacity is handled by CSS; this script only moves the photo horizontally.
+    const SLIDE_DISTANCE = 32; // px
+    const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    const ENTER = { duration: 700, easing: EASE_OUT }; // matches the photo fade-in
+    const LEAVE = { duration: 490, easing: EASE_OUT }; // matches the photo fade-out (30% faster)
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Which half of the number the cursor is in: -1 for left, 1 for right
+    const sideOf = (word, x) => {
+      const box = word.getBoundingClientRect();
+      return x - box.left < box.right - x ? -1 : 1;
+    };
+
+    document.querySelectorAll('.word').forEach((word) => {
+      const photo = word.querySelector('.photo');
+      if (!photo) return;
+      let slide = null;
+
+      const slideTo = (fromX, toX, timing) => {
+        slide?.cancel();
+        slide = photo.animate(
+          [{ transform: `translateX(${fromX}px)` }, { transform: `translateX(${toX}px)` }],
+          { ...timing, fill: 'forwards' }
+        );
+      };
+
+      // Start from wherever the photo is now, so a quick re-hover never jumps
+      const currentX = () => new DOMMatrix(getComputedStyle(photo).transform).m41;
+
+      word.addEventListener('mouseenter', (event) => {
+        if (reduceMotion.matches) return;
+        slideTo(sideOf(word, event.clientX) * SLIDE_DISTANCE, 0, ENTER);
+      });
+
+      word.addEventListener('mouseleave', (event) => {
+        if (reduceMotion.matches) return;
+        slideTo(currentX(), sideOf(word, event.clientX) * SLIDE_DISTANCE, LEAVE);
+      });
+    });
+  </script>
+</body>
+</html>

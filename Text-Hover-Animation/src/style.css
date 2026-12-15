@@ -1,0 +1,159 @@
+:root {
+  --bg: #f6f6f6;
+  --word: #e8e8e8;
+  --word-active: #bebebe;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Figma frame 18:46 — fixed 1512 × 982 */
+.artboard {
+  position: relative;
+  width: 1512px;
+  height: 982px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* The live page: the 1512 × 982 artboard is scaled down to fit the viewport
+   (main.ts sets --fit), so it never scrolls. The film lays it out itself. */
+.page {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.page .artboard {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+}
+
+/* Live page only: the numbers are as large as the artboard allows (the film keeps 260px) */
+.page .words {
+  left: calc(50% - 12px); /* the "+" has built-in space on its left: shift so both edges get the same margin */
+  top: 293.6px; /* keeps the row's centre where it was at 260px */
+  font-size: 268px;
+  letter-spacing: -0.08em;
+  transform: translateX(-50%);
+}
+
+.page .word { margin-right: 0.08em; }
+.page .word:last-child { margin-right: 0; } /* centre on the glyphs, not the trailing spacing */
+
+.page .caption { font-size: 16px; }
+.page .button { font-size: 16px; }
+
+/* Main text row */
+.words {
+  position: absolute;
+  left: 0;
+  top: 298px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+  font-size: 260px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -20.8px;
+  white-space: nowrap;
+}
+
+/* Each number is only as wide as its characters; its photo is anchored inside it */
+.word {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  /* cancel the -20.8px letter-spacing after the last character, so the 24px gap is what you see */
+  margin-right: 20.8px;
+  color: var(--word);
+  cursor: default;
+}
+
+.photo {
+  position: absolute;
+  z-index: 1;
+  width: 180px;
+  height: 200px;
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* From Figma (125K): 50px left of the number's centre.
+   Top photos end on the middle line (top -57px); the bottom one starts there (top 143px). */
+.photo-125k,
+.photo-8x  { left: calc(50% - 50px); top: -57px; }
+.photo-10k { left: calc(50% - 50px); top: 143px; }
+
+/* Bottom row */
+.footer {
+  position: absolute;
+  left: 295px;
+  top: 681px;
+  width: 922px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Captions stack in one cell and crossfade */
+.captions {
+  display: grid;
+  width: 410px;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: normal;
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.caption p { margin: 0; }
+.caption .title { color: #000; }
+.caption .body { color: #828282; }
+
+/* Before the script runs: the 10K caption shows, so there's no flash on load */
+.caption-10k {
+  opacity: 1;
+  filter: none;
+}
+
+.button {
+  width: 215px;
+  height: 48px;
+  padding: 15px 48px 16px;
+  border: 0;
+  border-radius: 40px;
+  background: #242424;
+  color: #fff;
+  font: 600 14px/normal "Inter", sans-serif;
+  cursor: pointer;
+}

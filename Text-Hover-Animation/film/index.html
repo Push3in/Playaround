@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Text Hover Animation · film</title>
+  <base href="/" />
+  <!-- The site's own styles: the film shows the real UI -->
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/film/film.css" />
+</head>
+<body class="film">
+  <div id="screen">
+    <!-- The camera moves this layer. Inside: the same markup as index.html -->
+    <div id="world">
+      <main class="artboard">
+        <p class="words">
+          <span class="word word-plus" data-name="plus">+</span>
+          <span class="word word-125k" data-key="125k">125K<span class="photo photo-125k"><img src="/images/photo-04.jpg" alt="" /></span></span>
+          <span class="word word-10k" data-key="10k">10K<span class="photo photo-10k"><img src="/images/photo-07.jpg" alt="" /></span></span>
+          <span class="word word-8x" data-key="8x">8x<span class="photo photo-8x"><img src="/images/photo-10.jpg" alt="" /></span></span>
+        </p>
+
+        <div class="footer">
+          <div class="captions">
+            <div class="caption caption-125k" data-key="125k">
+              <p class="title">Cars sold</p>
+              <p class="body">125K cars sold through the new dealer portal</p>
+            </div>
+            <div class="caption caption-10k" data-key="10k">
+              <p class="title">New members</p>
+              <p class="body">10K new members joined since the relaunch</p>
+            </div>
+            <div class="caption caption-8x" data-key="8x">
+              <p class="title">Revenue growth</p>
+              <p class="body">Revenue grew 8x after we revamped the application</p>
+            </div>
+          </div>
+          <button class="button" type="button">Read More</button>
+        </div>
+      </main>
+
+      <svg id="cursor" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M3 2.5v18.2l4.6-4.4 3.1 7.1 3.3-1.4-3.1-7h6.4z" fill="#000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+
+  <div id="hud" hidden>
+    <button id="play" type="button">Pause</button>
+    <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" />
+    <span id="time">0.00 s</span>
+  </div>
+
+  <script type="module" src="/film/main.ts"></script>
+</body>
+</html>
